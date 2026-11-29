@@ -1,6 +1,6 @@
 {
   "name": "@beff/client",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "",
   "repository": {
     "type": "git",
@@ -32,7 +32,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@beff/cli": "workspace:^1.0.0"
+    "@beff/cli": "workspace:^1.0.1"
   },
   "devDependencies": {
     "typescript": "^5.2.2",

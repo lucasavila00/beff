@@ -1,5 +1,11 @@
 # @beff/cli
 
+## 1.0.1
+
+### Patch Changes
+
+- Released with @beff/client 1.0.1, so the two packages keep the same version.
+
 ## 1.0.0
 
 ### Major Changes

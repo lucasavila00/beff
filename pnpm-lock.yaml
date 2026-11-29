@@ -142,7 +142,7 @@ importers:
   packages/beff-client:
     dependencies:
       '@beff/cli':
-        specifier: workspace:^1.0.0
+        specifier: workspace:^1.0.1
         version: link:../beff-cli
     devDependencies:
       typescript:

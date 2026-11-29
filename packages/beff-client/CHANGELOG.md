@@ -1,5 +1,14 @@
 # @beff/client
 
+## 1.0.1
+
+### Patch Changes
+
+- 09ae5dc: With `disallowExtraProperties`, the extra property error now lists the allowed keys and names the nearest one when it is close, for example `extra property. Did you mean "scale"? Allowed: "scale"`.
+- 99a52fb: With `objectKeyOrder: "sorted"`, `parse` sorts all keys of an intersection together. Before, each member of the intersection sorted only its own keys.
+- Updated dependencies
+  - @beff/cli@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
