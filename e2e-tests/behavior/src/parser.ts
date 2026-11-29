@@ -81,6 +81,13 @@ type OptionalDiscriminated = { type: "a"; a: string } | { type?: "d"; d: number 
 type IA = { a: string };
 type IB = { b?: number };
 type IntersectionUnion = IA & ({ kind: "u"; u: string } | { kind: "v"; v?: number });
+interface IntersectionBase {
+  command: string;
+  recipe: string | null;
+  summary: { errors: number };
+}
+// #486
+type IntersectionDoc = IntersectionBase & { todos: number; narration: string };
 
 // Utility types
 
@@ -186,6 +193,7 @@ export const buildCodecs = (parse: { buildParsers: BuildParserFunction }) =>
     IntersectionIndex: IA & { n: number } & Record<string, string | number>;
     IntersectionTplIndex: IA & Record<`x_${string}`, number>;
     IntersectionUnion: IntersectionUnion;
+    IntersectionDoc: IntersectionDoc;
 
     // Utility types
     OmitT: Omit<Base, "b">;
