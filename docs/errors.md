@@ -120,6 +120,19 @@ Parsers.Shape.safeParse({ kind: "circle", radius: "x" });
 // errors: [{ message: "expected number", path: ["radius"], received: "x" }]
 ```
 
+### Example: extra property errors
+
+With the `disallowExtraProperties` option, a property that is not in the type is an error. The message lists the allowed keys. If the extra key is close to an allowed key, the message also names that key. Beff names a key when it differs by a maximum of one edit for each three characters. An edit adds, removes or changes one character, or swaps two characters that are next to each other.
+
+```ts
+type O = { scale: number };
+
+Parsers.O.safeParse({ scal: 1 }, { disallowExtraProperties: true });
+// errors: [{ message: 'extra property. Did you mean "scale"? Allowed: "scale"', path: ["scal"], received: 1 }]
+```
+
+If the type has an index signature, the keys are not a fixed list. Then the message is only `extra property`.
+
 ## `printErrors`
 
 `printErrors` changes a list of `DecodeError` objects into one line of text.
@@ -145,6 +158,7 @@ The text has this format:
 | One error         | `(name) expected string, received: 1`                                               |
 | Nested path       | `(members[0].age) expected number, received: "25"`                                  |
 | Error at the root | `expected object, received: null`                                                   |
+| Extra property    | `(scal) extra property. Did you mean "scale"? Allowed: "scale", received: 1`        |
 | Union error       | `Failed to decode one of (expected string \| expected number), received: true`      |
 
 `printErrors` shows a received object as `Object` and a received array as `Array`.

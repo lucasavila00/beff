@@ -257,6 +257,52 @@ function buildError(ctx: { path: string[] }, message: string, received: unknown)
     },
   ];
 }
+// Edit distance where swapping two adjacent characters counts as one edit.
+function editDistance(a: string, b: string): number {
+  const d: number[][] = [];
+  for (let i = 0; i <= a.length; i++) {
+    d.push([i]);
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] =
+        i === 0
+          ? j
+          : Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[a.length][b.length];
+}
+// `allowed` is null when the keys are not a fixed list, for example with an index signature.
+function extraPropertyError(
+  ctx: { path: string[] },
+  key: string,
+  allowed: string[] | null,
+  received: unknown,
+): DecodeError[] {
+  if (allowed == null) {
+    pushPath(ctx, key);
+    const err = buildError(ctx, "extra property", received);
+    popPath(ctx);
+    return err;
+  }
+  let nearest: string | null = null;
+  let best = Math.max(1, Math.floor(key.length / 3));
+  for (const k of allowed) {
+    const distance = editDistance(key, k);
+    if (distance <= best && distance < key.length && (nearest == null || distance < best)) {
+      nearest = k;
+      best = distance;
+    }
+  }
+  const suggestion = nearest == null ? "" : ` Did you mean ${JSON.stringify(nearest)}?`;
+  const list = allowed.length === 0 ? "none" : allowed.map((k) => JSON.stringify(k)).join(", ");
+  pushPath(ctx, key);
+  const err = buildError(ctx, `extra property.${suggestion} Allowed: ${list}`, received);
+  popPath(ctx);
+  return err;
+}
 // Reports the errors of the child value at `key`, if it is invalid.
 function reportAtPath(
   ctx: ReportContext,
@@ -1211,10 +1257,9 @@ export class AllOfRuntype extends BaseRuntype {
       return errors;
     }
     const acc: DecodeError[] = [];
+    const allowed = allowedKeys(this);
     for (const k of this.extraKeys(input as object)) {
-      pushPath(ctx, k);
-      acc.push(...buildError(ctx, `extra property`, (input as any)[k]));
-      popPath(ctx);
+      acc.push(...extraPropertyError(ctx, k, allowed, (input as any)[k]));
     }
     return acc;
   }
@@ -1226,6 +1271,28 @@ export class AllOfRuntype extends BaseRuntype {
     }
     return acc;
   }
+}
+
+// The fixed list of keys an object type allows, or null if the keys are not a fixed list.
+function allowedKeys(runtype: Runtype): string[] | null {
+  if (runtype instanceof RefRuntype) {
+    return allowedKeys(runtype.getNamedRuntypes()[runtype.refName]);
+  }
+  if (runtype instanceof ObjectRuntype) {
+    return runtype.allowedKeys();
+  }
+  if (runtype instanceof AllOfRuntype) {
+    const keys = new Set<string>();
+    for (const member of runtype.describeChildren()) {
+      const memberKeys = allowedKeys(member);
+      if (memberKeys == null) {
+        return null;
+      }
+      memberKeys.forEach((k) => keys.add(k));
+    }
+    return [...keys];
+  }
+  return null;
 }
 
 const MERGEABLE_OBJECT_SCHEMA_KEYS = new Set(["type", "properties", "required", "additionalProperties"]);
@@ -1994,19 +2061,15 @@ export class ObjectRuntype extends BaseRuntype {
         const inputKeys = Object.keys(input);
         const extraKeys = inputKeys.filter((k) => !hasOwn.call(this.properties, k));
         if (extraKeys.length > 0) {
-          return extraKeys
-            .map((k) => {
-              pushPath(ctx, k);
-              const err = buildError(ctx, `extra property`, input[k]);
-              popPath(ctx);
-              return err;
-            })
-            .reduce((a, b) => a.concat(b), []);
+          return extraKeys.flatMap((k) => extraPropertyError(ctx, k, configKeys, input[k]));
         }
       }
     }
 
     return acc;
+  }
+  allowedKeys(): string[] | null {
+    return this.indexedPropertiesParser.length > 0 ? null : Object.keys(this.properties);
   }
   // In an intersection, an index signature only constrains the keys it matches: another member may know the rest.
   private leavesKeyToIntersection(ctx: ValidateContext, input: object, k: string): boolean {

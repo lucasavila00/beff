@@ -97,7 +97,7 @@ it("disallow extra properties", () => {
     {
       "errors": [
         {
-          "message": "extra property",
+          "message": "extra property. Allowed: \\"kind\\", \\"x\\"",
           "path": [
             "d",
           ],

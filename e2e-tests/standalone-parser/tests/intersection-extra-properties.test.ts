@@ -21,7 +21,7 @@ it("intersection reports real extra properties", () => {
   expect(IntersectionCodec.validate({ a: "x", b: "y", z: 1 }, strict)).toBe(false);
   expect(IntersectionCodec.safeParse({ a: "x", b: "y", z: 1 }, strict)).toEqual({
     success: false,
-    errors: [{ message: "extra property", path: ["z"], received: 1 }],
+    errors: [{ message: 'extra property. Allowed: "a", "b"', path: ["z"], received: 1 }],
   });
   expect(IntersectionCodec.parse({ a: "x", b: "y", z: 1 })).toEqual({ a: "x", b: "y" });
 });
@@ -38,7 +38,7 @@ it("Omit/Pick/Partial on intersections", () => {
   expect(IntersectionOmitPickCodec.parse(value, strict)).toEqual(value);
   expect(IntersectionOmitPickCodec.safeParse({ ...value, c: "s" }, strict)).toEqual({
     success: false,
-    errors: [{ message: "extra property", path: ["c"], received: "s" }],
+    errors: [{ message: 'extra property. Allowed: "a", "b", "d0", "e"', path: ["c"], received: "s" }],
   });
 });
 
@@ -48,7 +48,7 @@ it("nested intersections", () => {
   expect(IntersectionNestedCodec.parse({ a: "x", n: { x: "s" } }, strict)).toEqual({ a: "x", n: { x: "s" } });
   expect(IntersectionNestedCodec.safeParse({ a: "x", n: { x: "s", y: 1 } }, strict)).toEqual({
     success: false,
-    errors: [{ message: "extra property", path: ["n", "y"], received: 1 }],
+    errors: [{ message: 'extra property. Allowed: "x"', path: ["n", "y"], received: 1 }],
   });
   expect(IntersectionNestedCodec.parse({ a: "x", n: { x: "s", y: 1 }, q: 1 })).toEqual({
     a: "x",
