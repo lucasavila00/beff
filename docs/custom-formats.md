@@ -77,6 +77,43 @@ export const Parsers = parse.buildParsers<{
 });
 ```
 
+## Require a finite number
+
+A `number` type checks only `typeof input === "number"`. Thus, `NaN`, `Infinity` and `-Infinity` are valid. JSON cannot encode these values, but JavaScript code can make them, for example `0 / 0`.
+
+To reject them, use a number format that calls `Number.isFinite`:
+
+```json
+{
+  "parser": "./src/parser.ts",
+  "outputDir": "./src/generated",
+  "numberFormats": [{ "name": "FiniteNumber" }]
+}
+```
+
+```ts
+import parse from "./generated/parser";
+import { NumberFormat } from "@beff/client";
+
+export type FiniteNumber = NumberFormat<"FiniteNumber">;
+
+export type Options = { scale: FiniteNumber };
+
+export const Parsers = parse.buildParsers<{
+  Options: Options;
+}>({
+  numberFormats: {
+    FiniteNumber: (input: number) => Number.isFinite(input),
+  },
+});
+
+Parsers.Options.validate({ scale: 1.5 }); // true
+Parsers.Options.validate({ scale: NaN }); // false
+Parsers.Options.validate({ scale: Infinity }); // false
+```
+
+To add more rules, extend `FiniteNumber` with `NumberFormatExtends`. Refer to [Extend a format](#extend-a-format).
+
 ## Format definitions
 
 A format definition is a function or an object.

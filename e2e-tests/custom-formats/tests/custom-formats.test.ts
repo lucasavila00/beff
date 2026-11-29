@@ -147,6 +147,14 @@ it("covers all parent-child errorMessage combinations for string extends", () =>
   `);
 });
 
+it("FiniteNumber from the docs rejects NaN and Infinity, plain number accepts them", () => {
+  expect(Codecs.Options.validate({ scale: 1.5, plain: 0 })).toBe(true);
+  for (const bad of [NaN, Infinity, -Infinity]) {
+    expect(Codecs.Options.validate({ scale: bad, plain: 0 })).toBe(false);
+    expect(Codecs.Options.validate({ scale: 0, plain: bad })).toBe(true);
+  }
+});
+
 it("uses custom error messages for base number formats", () => {
   expect(Codecs.NonInfiniteNumber.safeParse(Infinity)).toMatchInlineSnapshot(`
     {

@@ -16,6 +16,10 @@ export type StringChildMsg = StringFormatExtends<StringChildMsgParent, "StringCh
 export type StringBothMsgParent = StringFormat<"StringBothMsgParent">;
 export type StringBothMsgChild = StringFormatExtends<StringBothMsgParent, "StringBothMsgChild">;
 
+// The FiniteNumber example in docs/custom-formats.md.
+export type FiniteNumber = NumberFormat<"FiniteNumber">;
+export type Options = { scale: FiniteNumber; plain: number };
+
 export type NonInfiniteNumber = NumberFormat<"NonInfiniteNumber">;
 export type NegativeNumber = NumberFormat<"NegativeNumber">;
 export type NonNegativeNumber = NumberFormatExtends<NonInfiniteNumber, "NonNegativeNumber">;
@@ -43,6 +47,7 @@ export const Codecs = parse.buildParsers<{
   StringChildMsg: StringChildMsg;
   StringBothMsgParent: StringBothMsgParent;
   StringBothMsgChild: StringBothMsgChild;
+  Options: Options;
   NonInfiniteNumber: NonInfiniteNumber;
   NegativeNumber: NegativeNumber;
   NonNegativeNumber: NonNegativeNumber;
@@ -104,6 +109,7 @@ export const Codecs = parse.buildParsers<{
     },
   },
   numberFormats: {
+    FiniteNumber: (input: number) => Number.isFinite(input),
     NonInfiniteNumber: {
       validator: (input: number) => Number.isFinite(input),
       errorMessage: () => "expected a finite number",
