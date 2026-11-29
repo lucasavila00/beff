@@ -848,6 +848,32 @@ export const defineBehaviorSuite = (Codecs: Codecs, namePrefix: string) => {
       expect(Object.keys(inter)).toEqual(["a", "b"]);
     });
 
+    // #486
+    it("sorts all keys of an intersection together", () => {
+      const doc = Codecs.IntersectionDoc.parse(
+        { command: "check", recipe: null, summary: { errors: 0 }, todos: 0, narration: "x" },
+        { objectKeyOrder: "sorted" },
+      );
+      expect(JSON.stringify(doc)).toBe(
+        '{"command":"check","narration":"x","recipe":null,"summary":{"errors":0},"todos":0}',
+      );
+      const nested = Codecs.IntersectionNested.parse(
+        { n: { x: "y" }, b: 1, a: "x" },
+        { objectKeyOrder: "sorted" },
+      );
+      expect(Object.keys(nested)).toEqual(["a", "b", "n"]);
+      const indexed = Codecs.IntersectionIndex.parse(
+        { z: "z", n: 1, c: 2, a: "x" },
+        { objectKeyOrder: "sorted" },
+      );
+      expect(Object.keys(indexed)).toEqual(["a", "c", "n", "z"]);
+      const union = Codecs.IntersectionUnion.parse(
+        { u: "u", kind: "u", a: "x" },
+        { objectKeyOrder: "sorted" },
+      );
+      expect(Object.keys(union)).toEqual(["a", "kind", "u"]);
+    });
+
     // #377, #380
     it("keeps Object.prototype-named keys of records as own data", () => {
       const out = Codecs.StringRecord.parse(protoKeys);

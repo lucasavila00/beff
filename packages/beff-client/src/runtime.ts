@@ -1248,6 +1248,14 @@ export class AllOfRuntype extends BaseRuntype {
       }
       acc = { ...acc, ...parsed };
     }
+    if (ctx.objectKeyOrder === "sorted") {
+      // Each member sorts only its own keys. Sort the keys of all members together.
+      const sorted: Record<string, unknown> = {};
+      for (const k of Object.keys(acc).sort()) {
+        setOwnProperty(sorted, k, (acc as Record<string, unknown>)[k]);
+      }
+      return sorted;
+    }
     return acc;
   }
   reportDecodeError(ctx: ReportContext, input: unknown): DecodeError[] {
