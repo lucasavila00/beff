@@ -77,7 +77,7 @@ if (Parsers.User.validate(input)) {
 
 ```ts
 Parsers.User.safeParse({ name: "John Doe", age: 42, extra: 1 }, { disallowExtraProperties: true });
-// { success: false, errors: [{ message: "extra property", path: ["extra"], received: 1 }] }
+// { success: false, errors: [{ message: 'extra property. Allowed: "name", "age"', path: ["extra"], received: 1 }] }
 
 // Use "sorted" for stable output, for example in snapshot tests.
 Parsers.User.parse({ name: "John Doe", age: 42 }, { objectKeyOrder: "sorted" });
